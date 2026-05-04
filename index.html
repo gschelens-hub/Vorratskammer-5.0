@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Vorratskammer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:#0e0a04;background-image:radial-gradient(ellipse at 20% 0%,#1f1200 0%,transparent 60%),radial-gradient(ellipse at 80% 100%,#0a1a0a 0%,transparent 60%);min-height:100vh;color:#f0e6c8;-webkit-tap-highlight-color:transparent}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:#0e0a04}::-webkit-scrollbar-thumb{background:#5a4a2a;border-radius:4px}
+input[type=date]::-webkit-calendar-picker-indicator{filter:invert(0.6)}
+select option{background:#1c1508;color:#f0e6c8}
+
+/* Header */
+header{display:flex;justify-content:space-between;align-items:center;padding:16px 16px 12px;border-bottom:1px solid #2a1f0a;position:sticky;top:0;background:#0e0a04;z-index:20}
+.header-left{display:flex;align-items:center;gap:10px}
+.header-left h1{font-family:'DM Serif Display',serif;font-size:22px;color:#f0e6c8;line-height:1}
+.header-left p{font-size:11px;color:#a0926e}
+.header-btns{display:flex;gap:8px}
+.btn-hdr{border-radius:12px;width:46px;height:46px;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;border:1.5px solid}
+.btn-hdr-menu{background:#1c1508;border-color:#3a2800}
+.btn-hdr-consume{background:#3f0000;border-color:#991b1b;box-shadow:0 2px 8px rgba(239,68,68,0.3)}
+.btn-hdr-add{background:#052e16;border-color:#166534;box-shadow:0 2px 8px rgba(74,222,128,0.2)}
+
+/* Dropdown */
+#dropdown-menu{position:fixed;top:72px;right:12px;background:#1c1508;border:1px solid #3a2800;border-radius:12px;padding:6px;z-index:50;box-shadow:0 8px 24px rgba(0,0,0,0.7);min-width:180px;display:none}
+#dropdown-menu.open{display:block}
+.menu-item{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:8px;cursor:pointer;font-size:14px;color:#f0e6c8;font-family:'DM Sans',sans-serif;border:none;background:transparent;width:100%;text-align:left}
+.menu-item:active{background:#2a1f0a}
+
+/* Alert */
+#alert-bar{display:none;gap:16px;padding:8px 16px;background:#1a0f00;border-bottom:1px solid #3a2500;font-size:13px}
+#alert-bar.visible{display:flex}
+
+/* Filters */
+.search-wrap{padding:10px 16px 6px}
+.filter-row{display:flex;gap:6px;padding:6px 16px;overflow-x:auto;padding-bottom:4px}
+.filter-row.wrap{flex-wrap:wrap}
+
+/* Inputs */
+input,select,textarea{background:#0e0a04;border:1px solid #3a2800;border-radius:8px;padding:10px 12px;color:#f0e6c8;font-size:14px;outline:none;width:100%;font-family:'DM Sans',sans-serif}
+textarea{resize:none}
+input::placeholder,textarea::placeholder{color:#5a4a2a}
+label.field-label{display:block;font-size:11px;color:#a0926e;margin-bottom:4px;letter-spacing:0.05em;text-transform:uppercase}
+
+/* Buttons */
+.btn-primary{background:#b45309;border:none;border-radius:8px;padding:10px 16px;color:#fff8e7;font-weight:600;font-size:14px;cursor:pointer;font-family:'DM Sans',sans-serif;white-space:nowrap}
+.btn-chip{background:#1c1508;border:1px solid #3a2800;border-radius:20px;padding:5px 12px;color:#a0926e;font-size:12px;cursor:pointer;white-space:nowrap;flex-shrink:0;font-family:'DM Sans',sans-serif}
+.btn-chip.active{background:#3a2500;border-color:#b45309;color:#f0e6c8}
+.btn-icon{background:transparent;border:none;font-size:16px;cursor:pointer;padding:4px 6px;opacity:0.8}
+.btn-minus{background:#3f0000;border:1px solid #991b1b;border-radius:6px;color:#f87171;font-size:13px;font-weight:700;cursor:pointer;padding:4px 9px;font-family:'DM Sans',sans-serif;flex-shrink:0}
+.btn-scan{background:#1c1508;border:1px solid #3a2800;border-radius:8px;padding:10px 14px;font-size:18px;cursor:pointer;flex-shrink:0}
+.btn-close{background:transparent;border:none;color:#a0926e;font-size:20px;cursor:pointer;padding:4px 8px}
+.btn-danger{background:#7f1d1d;border:none;border-radius:8px;padding:10px 18px;color:#fca5a5;font-weight:600;font-size:14px;cursor:pointer;font-family:'DM Sans',sans-serif}
+.btn-consume-detail{background:#3f0000;border:1px solid #991b1b;border-radius:8px;padding:10px;color:#f87171;font-weight:600;font-size:13px;cursor:pointer;font-family:'DM Sans',sans-serif;flex:1}
+.btn-throw-detail{background:#3f0000;border:1px solid #991b1b;border-radius:8px;padding:10px 14px;color:#f87171;font-size:18px;cursor:pointer;flex-shrink:0}
+
+/* Cards */
+#item-list{padding:8px 16px 80px;display:flex;flex-direction:column;gap:10px}
+.item-card{border-radius:12px;border:1px solid;padding:12px 14px;cursor:pointer;transition:filter 0.15s}
+.item-card:active{filter:brightness(1.2)}
+.item-card-inner{display:flex;align-items:flex-start;gap:10px}
+.status-dot{width:10px;height:10px;border-radius:50%;margin-top:6px;flex-shrink:0}
+.item-name{font-family:'DM Serif Display',serif;font-size:16px;color:#f0e6c8;margin-bottom:2px}
+.item-meta{font-size:12px;color:#a0926e}
+.item-row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.item-actions{display:flex;gap:4px;flex-shrink:0;align-items:center}
+.item-tags{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;align-items:center}
+.tag{background:#0e0a04;border-radius:4px;padding:2px 6px;font-size:11px;color:#a0926e;border:1px solid #2a1f0a}
+
+/* Fill bar */
+.fill-bar{display:flex;gap:3px;margin-top:6px;align-items:center}
+.fill-seg{height:6px;flex:1;border-radius:3px;background:#2a1f0a}
+.fill-seg.on-three{background:#2dd4bf}
+.fill-seg.on-half{background:#facc15}
+.fill-seg.on-low{background:#fb923c}
+.fill-seg.on-empty{background:#f87171}
+.fill-label-sm{font-size:11px;margin-left:6px;white-space:nowrap}
+
+/* Note */
+.note-preview{font-size:11px;color:#7c6a4a;font-style:italic;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+
+/* Empty state */
+.empty-state{text-align:center;padding:60px 20px;color:#a0926e}
+.empty-state .big-icon{font-size:48px;margin-bottom:12px}
+.empty-state h2{font-family:'DM Serif Display',serif;font-size:18px;color:#f0e6c8;margin-bottom:8px}
+
+/* Modals */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,0.75);backdrop-filter:blur(4px);z-index:100;display:flex;align-items:center;justify-content:center;padding:16px}
+.overlay.hidden{display:none}
+.modal{background:#1c1508;border:1px solid #3a2800;border-radius:16px;padding:20px;width:100%;max-width:420px;box-shadow:0 20px 60px rgba(0,0,0,0.6);max-height:90vh;overflow-y:auto}
+.modal-title{font-family:'DM Serif Display',serif;font-size:20px;color:#f0e6c8}
+.modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.field{margin-bottom:14px}
+.barcode-row{display:flex;gap:8px;margin-bottom:14px}
+.barcode-row input{flex:1}
+.section-title{font-size:11px;color:#a0926e;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:8px;margin-top:16px}
+
+/* Expiry stack */
+.exp-stack{display:flex;flex-direction:column;gap:8px;margin:8px 0}
+.exp-row{display:flex;align-items:center;justify-content:space-between;background:#0e0a04;border:1px solid #2a1f0a;border-radius:8px;padding:10px 12px}
+.exp-row-left{display:flex;align-items:center;gap:8px}
+.exp-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.exp-label{font-size:14px;color:#f0e6c8}
+.exp-sublabel{font-size:11px;margin-top:2px}
+.exp-remove{background:transparent;border:none;color:#a0926e;font-size:16px;cursor:pointer;padding:2px 6px}
+.add-exp-row{display:flex;gap:8px;margin-top:8px;align-items:center}
+.add-exp-row input[type=date]{flex:1}
+.add-exp-row input[type=number]{width:75px}
+
+/* Fill buttons */
+.fill-btns{display:flex;gap:5px;margin-top:4px;flex-wrap:wrap}
+.fill-btn{flex:1;min-width:60px;border:1px solid #3a2800;border-radius:8px;padding:8px 4px;font-size:11px;font-weight:600;cursor:pointer;background:#0e0a04;color:#a0926e;font-family:'DM Sans',sans-serif;text-align:center}
+.fill-btn.selected{border-color:#b45309;color:#f0e6c8;background:#1c1508}
+
+/* Detail actions */
+.detail-actions{display:flex;gap:8px;margin-top:16px}
+
+/* Stats */
+.stat-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:16px}
+.stat-card{border-radius:10px;padding:12px;text-align:center}
+.stat-num{font-size:22px;font-weight:700;margin-bottom:4px}
+.stat-lbl{font-size:11px;color:#a0926e}
+
+/* History */
+.hist-row{display:flex;align-items:flex-start;gap:10px;background:#0e0a04;border:1px solid #2a1f0a;border-radius:8px;padding:10px 12px}
+.hist-icon{font-size:18px;flex-shrink:0}
+.hist-name{font-size:14px;color:#f0e6c8}
+.hist-detail{font-size:11px;color:#a0926e;margin-top:2px}
+
+/* Toast */
+#toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(20px);background:#1c3a1c;border:1px solid #166534;color:#4ade80;padding:10px 20px;border-radius:20px;font-size:14px;font-weight:600;opacity:0;transition:all 0.3s ease;z-index:300;white-space:nowrap;pointer-events:none}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast.error{background:#3f0000;border-color:#991b1b;color:#f87171}
+
+/* Scanner */
+#scanner-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.95);z-index:200;display:flex;flex-direction:column}
+#scanner-overlay.hidden{display:none}
+#scanner-header{display:flex;justify-content:space-between;align-items:flex-start;padding:16px}
+#scanner-title{font-family:'DM Serif Display',serif;font-size:20px;color:#f0e6c8;display:block}
+#scanner-mode-label{font-size:12px;color:#f87171;margin-top:2px;display:block}
+#video-wrap{position:relative;flex:1;overflow:hidden}
+#scanner-video{width:100%;height:100%;object-fit:cover;display:block}
+.scan-frame{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:70%;height:80px;border:2px solid rgba(250,204,21,0.9);border-radius:8px;box-shadow:0 0 0 2000px rgba(0,0,0,0.5);pointer-events:none}
+.scan-line{position:absolute;top:0;left:0;right:0;height:2px;background:rgba(250,204,21,0.8);animation:scanline 2s linear infinite}
+@keyframes scanline{0%{top:0}100%{top:calc(100% - 2px)}}
+#scanner-status{padding:16px;text-align:center;color:#a0926e;font-size:14px}
+#scanner-manual{padding:0 16px 24px;display:flex;gap:8px}
+#scanner-manual input{flex:1}
+
+/* Footer */
+#backup-footer{text-align:center;padding:12px 16px 28px;font-size:11px;color:#3a2e1a}
+</style>
+</head>
+<body>
+
+<!-- Scanner -->
+<div id="scanner-overlay" class="hidden">
+  <div id="scanner-header">
+    <div>
+      <span id="scanner-title">Barcode scannen</span>
+      <span id="scanner-mode-label"></span>
+    </div>
+    <button class="btn-close" onclick="closeScanner()">&#x2715;</button>
+  </div>
+  <div id="video-wrap">
+    <video id="scanner-video" muted playsinline autoplay></video>
+    <div class="scan-frame"><div class="scan-line"></div></div>
+  </div>
+  <div id="scanner-status">Kamera wird gestartet&hellip;</div>
+  <div id="scanner-manual">
+    <input type="text" id="manual-input" placeholder="Oder Barcode manuell eingeben&hellip;" inputmode="numeric">
+    <button class="btn-primary" onclick="manualBarcode()">OK</button>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<!-- Dropdown Menu -->
+<div id="dropdown-menu">
+  <button class="menu-item" onclick="openHistory();closeMenu()">&#x1F4CB; Historie</button>
+  <button class="menu-item" onclick="openStats();closeMenu()">&#x1F4CA; Statistik</button>
+  <button class="menu-item" onclick="exportData();closeMenu()">&#x1F4E4; Export</button>
+  <button class="menu-item" onclick="document.getElementById('import-file').click();closeMenu()">&#x1F4E5; Import</button>
+</div>
+<input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(this)">
+
+<!-- Header -->
+<header>
+  <div class="header-left">
+    <span style="font-size:26px">&#x1F9C6;</span>
+    <div>
+      <h1>Vorratskammer</h1>
+      <p id="item-count">0 Produkte</p>
+    </div>
+  </div>
+  <div class="header-btns">
+    <button class="btn-hdr btn-hdr-menu" onclick="toggleMenu(event)" title="Menu">&#x2630;</button>
+    <button class="btn-hdr btn-hdr-consume" onclick="openConsumeScanner()" title="Verbrauch">&#x1F4E4;</button>
+    <button class="btn-hdr btn-hdr-add" onclick="openAddModal()" title="Hinzuf&uuml;gen">&#x1F4E5;</button>
+  </div>
+</header>
+
+<!-- Alert -->
+<div id="alert-bar">
+  <span id="alert-expired" style="color:#f87171"></span>
+  <span id="alert-warn" style="color:#facc15"></span>
+</div>
+
+<!-- Search -->
+<div class="search-wrap">
+  <input type="search" id="search-input" placeholder="&#x1F50D; Produkt suchen&hellip;" oninput="render()">
+</div>
+
+<!-- Filters -->
+<div class="filter-row" id="status-filters">
+  <button class="btn-chip active" onclick="setFilter('status','all',this)">Alle</button>
+  <button class="btn-chip" onclick="setFilter('status','warn',this)">&#x1F7E1; Bald ablaufend</button>
+  <button class="btn-chip" onclick="setFilter('status','expired',this)">&#x1F534; Abgelaufen</button>
+</div>
+<div class="filter-row wrap" id="cat-filters">
+  <button class="btn-chip active" onclick="setFilter('cat','all',this)">Alle Kat.</button>
+</div>
+<div class="filter-row wrap" id="loc-filters">
+  <button class="btn-chip active" onclick="setFilter('loc','all',this)">Alle Orte</button>
+</div>
+
+<!-- Item list -->
+<div id="item-list"></div>
+
+<!-- Footer -->
+<div id="backup-footer"><span id="backup-ts">Noch kein Backup erstellt</span></div>
+
+<!-- Add/Edit Modal -->
+<div class="overlay hidden" id="item-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-title">Produkt hinzuf&uuml;gen</span>
+      <button class="btn-close" onclick="closeModal()">&#x2715;</button>
+    </div>
+    <div class="barcode-row">
+      <input type="text" id="f-barcode" placeholder="Barcode (optional)" inputmode="numeric" onblur="if(this.value) fetchProduct(this.value)">
+      <button class="btn-scan" onclick="openAddScanner()">&#x1F4F7;</button>
+    </div>
+    <div id="fetch-status" style="display:none;color:#a0926e;font-size:13px;margin-bottom:10px;">&#x231B; Produktdaten werden geladen&hellip;</div>
+    <div class="field"><input type="text" id="f-name" placeholder="Produktname *"></div>
+    <div class="grid-2 field">
+      <div><label class="field-label">Kategorie</label><select id="f-category"></select></div>
+      <div><label class="field-label">Lagerort</label><select id="f-location"></select></div>
+    </div>
+    <div class="field"><label class="field-label">Ablaufdatum (optional)</label><input type="date" id="f-expires"></div>
+    <button class="btn-primary" onclick="saveItem()" style="width:100%">Speichern</button>
+    <button class="btn-danger" id="delete-btn" onclick="deleteCurrentItem()" style="width:100%;margin-top:10px;display:none">&#x1F6AB; Eintrag l&ouml;schen</button>
+  </div>
+</div>
+
+<!-- Detail Modal -->
+<div class="overlay hidden" id="detail-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="detail-name"></span>
+      <button class="btn-close" onclick="closeDetail()">&#x2715;</button>
+    </div>
+    <div id="detail-meta" style="font-size:12px;color:#a0926e;margin-bottom:2px;"></div>
+    <div id="detail-barcode" style="font-size:12px;color:#a0926e;margin-bottom:2px;"></div>
+    <div id="detail-addedat" style="font-size:12px;color:#a0926e;margin-bottom:2px;"></div>
+    <div id="detail-ofwlink" style="font-size:12px;margin-bottom:8px;"></div>
+    <div id="detail-img-wrap" style="margin-bottom:12px;display:none;text-align:center;">
+      <img id="detail-img" src="" style="max-width:120px;max-height:120px;border-radius:10px;border:1px solid #3a2800;object-fit:contain;background:#0e0a04;padding:6px;" onerror="document.getElementById('detail-img-wrap').style.display='none'">
+    </div>
+
+    <div class="section-title" style="margin-top:4px;">F&uuml;llstand</div>
+    <div class="fill-btns">
+      <button class="fill-btn" data-fill="full"  onclick="setFill('full')">&#x1F7E2; Voll</button>
+      <button class="fill-btn" data-fill="three" onclick="setFill('three')">&frac34;</button>
+      <button class="fill-btn" data-fill="half"  onclick="setFill('half')">&#x1F7E1; Halb</button>
+      <button class="fill-btn" data-fill="low"   onclick="setFill('low')">&#x1F7E0; Fast leer</button>
+      <button class="fill-btn" data-fill="empty" onclick="setFill('empty')">&#x1F534; Leer</button>
+    </div>
+
+    <div class="section-title">Bemerkung</div>
+    <textarea id="detail-note" rows="2" maxlength="120" placeholder="z.B. immer 2 vorr&auml;tig, Bio-Variante&hellip;" oninput="saveNote()"></textarea>
+
+    <div class="section-title">Ablaufdaten &mdash; &auml;ltestes zuerst</div>
+    <div class="exp-stack" id="exp-stack"></div>
+
+    <div class="section-title">Neues Ablaufdatum hinzuf&uuml;gen</div>
+    <div class="add-exp-row">
+      <input type="date" id="new-exp-date">
+      <input type="number" id="new-exp-qty" placeholder="Menge" min="1" value="1">
+      <button class="btn-primary" onclick="addExpDate()" style="padding:10px 14px;flex-shrink:0;">+</button>
+    </div>
+
+    <div class="detail-actions">
+      <button class="btn-primary" onclick="openEditFromDetail()" style="flex:1;">&#x270F;&#xFE0F; Bearbeiten</button>
+      <button class="btn-consume-detail" onclick="consumeOneFromDetail()">&#x1F4E4; -1</button>
+      <button class="btn-throw-detail" onclick="throwOneFromDetail()" title="Weggeworfen">&#x1F5D1;&#xFE0F;</button>
+    </div>
+    <button class="btn-danger" onclick="deleteFromDetail()" style="width:100%;margin-top:10px;">&#x1F6AB; Eintrag l&ouml;schen</button>
+  </div>
+</div>
+
+<!-- History Modal -->
+<div class="overlay hidden" id="history-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">&#x1F4CB; Letzte Aktionen</span>
+      <button class="btn-close" onclick="closeHistory()">&#x2715;</button>
+    </div>
+    <div id="history-list" style="display:flex;flex-direction:column;gap:8px;margin-top:4px;max-height:60vh;overflow-y:auto;"></div>
+    <button class="btn-danger" onclick="clearHistory()" style="width:100%;margin-top:16px;">&#x1F5D1;&#xFE0F; Historie l&ouml;schen</button>
+  </div>
+</div>
+
+<!-- Stats Modal -->
+<div class="overlay hidden" id="stats-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">&#x1F4CA; Statistik</span>
+      <button class="btn-close" onclick="document.getElementById('stats-modal').classList.add('hidden')">&#x2715;</button>
+    </div>
+    <div id="stats-content"></div>
+  </div>
+</div>
+
+<script>
+// ── Constants ─────────────────────────────────────────────────────────────────
+var CATS = ["Milchprodukte","Fleisch & Fisch","Gemüse & Obst","Konserven","Brot & Backwaren","Gewürze","Getränke","Süßes","Nudeln & Reis","Sonstiges"];
+var CATS_EMOJI = ["🥛","🥩","🥦","🥫","🍞","🧂","🧃","🍫","🍝","❓"];
+var LOCS = ["Kühlschrank","Tiefkühler","Vorratsschrank","Keller","Küche offen"];
+var LOCS_EMOJI = ["❄️","🧊","🪣","🗄️","🍽️"];
+var SC = {
+  ok:      {dot:"#4ade80",bg:"#052e16",border:"#166534"},
+  warn:    {dot:"#facc15",bg:"#1c1400",border:"#854d0e"},
+  expired: {dot:"#f87171",bg:"#1f0000",border:"#991b1b"}
+};
+var FILL_LABELS    = {full:"Voll",three:"3/4 voll",half:"Halbvoll",low:"Fast leer",empty:"Leer – Nachkaufen!"};
+var FILL_SEG_COUNT = {full:4,three:3,half:2,low:1,empty:0};
+var FILL_CLS       = {three:"on-three",half:"on-half",low:"on-low",empty:"on-empty"};
+var FILL_COL       = {three:"#2dd4bf",half:"#facc15",low:"#fb923c",empty:"#f87171"};
+var HIST_ICONS     = {add:"📥",consume:"📤",delete:"🚫",throw:"🗑️",expiry:"📅",fill:"🔋",note:"💬"};
+
+// ── Storage ───────────────────────────────────────────────────────────────────
+var KEY  = "pantry_items_v2";
+var HKEY = "pantry_history_v1";
+var items   = [];
+var history = [];
+
+(function() {
+  try {
+    var raw = localStorage.getItem(KEY);
+    var parsed = raw ? JSON.parse(raw) : [];
+    items = parsed.map(function(item) {
+      if (!item.expiryStack) {
+        item.expiryStack = item.expires ? [{date:item.expires,qty:item.qty||1}] : [];
+      }
+      if (!item.fill) item.fill = null;
+      if (!item.note) item.note = "";
+      return item;
+    });
+  } catch(e) { items = []; }
+  try { history = JSON.parse(localStorage.getItem(HKEY)) || []; } catch(e) { history = []; }
+})();
+
+var editId   = null;
+var detailId = null;
+var scanMode = "add";
+var camStream = null;
+var detector  = null;
+var scanOn    = false;
+var rafId     = null;
+var filters   = {status:"all",cat:"all",loc:"all"};
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2); }
+function persist() { localStorage.setItem(KEY, JSON.stringify(items)); }
+function todayStr() { return new Date().toISOString().split("T")[0]; }
+function dLeft(exp) { return exp ? Math.ceil((new Date(exp) - new Date(todayStr())) / 86400000) : null; }
+function stat(exp) {
+  var d = dLeft(exp);
+  if (d === null) return "ok";
+  if (d < 0) return "expired";
+  if (d <= 7) return "warn";
+  return "ok";
+}
+function totalQty(item) {
+  if (!item.expiryStack || !item.expiryStack.length) return 0;
+  return item.expiryStack.reduce(function(s,e){ return s+(e.qty||1); }, 0);
+}
+function nextExp(item) {
+  if (!item.expiryStack || !item.expiryStack.length) return null;
+  return item.expiryStack.slice().sort(function(a,b){ return a.date>b.date?1:-1; })[0].date;
+}
+function worstStat(item) {
+  if (!item.expiryStack || !item.expiryStack.length) return "ok";
+  var ss = item.expiryStack.map(function(e){ return stat(e.date); });
+  if (ss.indexOf("expired") >= 0) return "expired";
+  if (ss.indexOf("warn")    >= 0) return "warn";
+  return "ok";
+}
+function fmtDate(d) {
+  if (!d) return "";
+  var p = d.split("-");
+  return p[2]+"."+p[1]+"."+p[0];
+}
+function fmtTs(ts) {
+  var d = new Date(ts);
+  function pad(n){ return String(n).padStart(2,"0"); }
+  return pad(d.getDate())+"."+pad(d.getMonth()+1)+"."+d.getFullYear()+" "+pad(d.getHours())+":"+pad(d.getMinutes());
+}
+function esc(s) {
+  return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+function catLabel(c) { var i=CATS.indexOf(c); return i>=0 ? CATS_EMOJI[i]+" "+c : c; }
+function locLabel(l) { var i=LOCS.indexOf(l); return i>=0 ? LOCS_EMOJI[i]+" "+l : l; }
+
+// ── Toast ─────────────────────────────────────────────────────────────────────
+var toastT = null;
+function toast(msg, isErr) {
+  var t = document.getElementById("toast");
+  t.textContent = msg;
+  t.className = "show" + (isErr ? " error" : "");
+  clearTimeout(toastT);
+  toastT = setTimeout(function(){ t.className = ""; }, 2500);
+}
+
+// ── Log ───────────────────────────────────────────────────────────────────────
+function logAction(type, name, detail) {
+  history.unshift({type:type,name:name,detail:detail||"",ts:new Date().toISOString()});
+  if (history.length > 50) history = history.slice(0,50);
+  localStorage.setItem(HKEY, JSON.stringify(history));
+}
+
+// ── Menu ──────────────────────────────────────────────────────────────────────
+function toggleMenu(e) {
+  e.stopPropagation();
+  var m = document.getElementById("dropdown-menu");
+  m.classList.toggle("open");
+}
+function closeMenu() {
+  document.getElementById("dropdown-menu").classList.remove("open");
+}
+document.addEventListener("click", function() { closeMenu(); });
+
+// ── Render ────────────────────────────────────────────────────────────────────
+function render() {
+  var q = document.getElementById("search-input").value.toLowerCase();
+  var visible = items.filter(function(i) {
+    var ws = worstStat(i);
+    if (filters.status === "warn")    return ws === "warn";
+    if (filters.status === "expired") return ws === "expired";
+    return true;
+  }).filter(function(i) {
+    return filters.cat === "all" || i.category === filters.cat;
+  }).filter(function(i) {
+    return filters.loc === "all" || i.location === filters.loc;
+  }).filter(function(i) {
+    return !q || (i.name||"").toLowerCase().indexOf(q) >= 0;
+  }).sort(function(a,b) {
+    var o = {expired:0,warn:1,ok:2};
+    return (o[worstStat(a)]||3) - (o[worstStat(b)]||3);
+  });
+
+  var list = document.getElementById("item-list");
+  if (!visible.length) {
+    list.innerHTML = '<div class="empty-state"><div class="big-icon">📦</div><h2>Keine Produkte gefunden</h2><p>Tippe auf das grüne Symbol um loszulegen!</p></div>';
+  } else {
+    var html = "";
+    for (var vi = 0; vi < visible.length; vi++) {
+      var item = visible[vi];
+      var s    = worstStat(item);
+      var c    = SC[s];
+      var next = nextExp(item);
+      var d    = dLeft(next);
+      var qty  = totalQty(item);
+      var cnt  = item.expiryStack ? item.expiryStack.length : 0;
+
+      var el = "";
+      if (next) {
+        if      (s === "expired") el = "vor " + Math.abs(d) + " Tagen abgelaufen";
+        else if (s === "warn")    el = "noch " + d + " Tag" + (d===1?"":"e");
+        else                      el = "noch " + d + " Tag" + (d===1?"":"e");
+      }
+
+      // Fill bar (not for full)
+      var fillHtml = "";
+      if (item.fill && item.fill !== "full") {
+        var segs = FILL_SEG_COUNT[item.fill] || 0;
+        var cls  = FILL_CLS[item.fill] || "";
+        var tcol = FILL_COL[item.fill] || "#a0926e";
+        fillHtml = '<div class="fill-bar">';
+        for (var si = 0; si < 4; si++) {
+          fillHtml += '<div class="fill-seg' + (si < segs ? " "+cls : "") + '"></div>';
+        }
+        fillHtml += '<span class="fill-label-sm" style="color:'+tcol+'">'+FILL_LABELS[item.fill]+'</span></div>';
+      }
+
+      // Note preview
+      var noteHtml = "";
+      if (item.note && item.note.trim()) {
+        var preview = item.note.length > 40 ? item.note.slice(0,40)+"…" : item.note;
+        noteHtml = '<div class="note-preview">💬 ' + esc(preview) + '</div>';
+      }
+
+      html += '<div class="item-card" style="background:'+c.bg+';border-color:'+c.border+'" onclick="openDetail(\''+item.id+'\')">'+
+        '<div class="item-card-inner">'+
+        '<div class="status-dot" style="background:'+c.dot+';box-shadow:0 0 6px '+c.dot+'"></div>'+
+        '<div style="flex:1;min-width:0">'+
+        '<div class="item-row">'+
+        '<div style="flex:1;min-width:0">'+
+        '<div class="item-name">'+esc(item.name)+'</div>'+
+        '<div class="item-meta">'+esc(catLabel(item.category))+' · '+esc(locLabel(item.location))+'</div>'+
+        '</div>'+
+        '<div class="item-actions">'+
+        '<button class="btn-minus" onclick="event.stopPropagation();consumeOne(\''+item.id+'\',null)" title="Verbrauchen">-1</button>'+
+        '<button class="btn-icon"  onclick="event.stopPropagation();openEditModal(\''+item.id+'\')">✏️</button>'+
+        '<button class="btn-icon"  onclick="event.stopPropagation();deleteItem(\''+item.id+'\')" title="Löschen">🚫</button>'+
+        '</div></div>'+
+        '<div class="item-tags">'+
+        (item.barcode ? '<span class="tag">#'+esc(item.barcode)+'</span>' : "")+
+        '<span class="tag">Gesamt: <strong style="color:#f0e6c8">'+qty+'</strong></span>'+
+        (cnt > 1 ? '<span class="tag">'+cnt+' Daten 👆</span>' : "")+
+        (el ? '<span class="tag" style="color:'+c.dot+'">'+el+'</span>' : "")+
+        '</div>'+
+        fillHtml + noteHtml +
+        '</div></div></div>';
+    }
+    list.innerHTML = html;
+  }
+
+  document.getElementById("item-count").textContent = items.length + " Produkte";
+  var expCnt = items.filter(function(i){ return worstStat(i)==="expired"; }).length;
+  var wrnCnt = items.filter(function(i){ return worstStat(i)==="warn"; }).length;
+  var bar = document.getElementById("alert-bar");
+  bar.classList.toggle("visible", expCnt>0||wrnCnt>0);
+  document.getElementById("alert-expired").textContent = expCnt>0 ? "🔴 "+expCnt+" abgelaufen" : "";
+  document.getElementById("alert-warn").textContent    = wrnCnt>0 ? "🟡 "+wrnCnt+" laufen bald ab" : "";
+}
+
+// ── Filters ───────────────────────────────────────────────────────────────────
+function setFilter(type, val, btn) {
+  filters[type] = val;
+  var gid = {status:"status-filters",cat:"cat-filters",loc:"loc-filters"}[type];
+  document.getElementById(gid).querySelectorAll(".btn-chip").forEach(function(b){ b.classList.remove("active"); });
+  btn.classList.add("active");
+  render();
+}
+
+// ── Detail Modal ──────────────────────────────────────────────────────────────
+function openDetail(id) {
+  var item = items.find(function(i){ return i.id===id; });
+  if (!item) return;
+  detailId = id;
+  document.getElementById("detail-name").textContent    = item.name;
+  document.getElementById("detail-meta").textContent    = catLabel(item.category)+" · "+locLabel(item.location);
+  document.getElementById("detail-barcode").textContent = item.barcode ? "Barcode: "+item.barcode : "";
+  document.getElementById("detail-addedat").textContent = item.addedAt ? "Hinzugefügt: "+fmtTs(item.addedAt) : "";
+  document.getElementById("detail-note").value          = item.note || "";
+
+  var ofw     = document.getElementById("detail-ofwlink");
+  var imgWrap = document.getElementById("detail-img-wrap");
+  var img     = document.getElementById("detail-img");
+  if (item.barcode) {
+    ofw.innerHTML = '<a href="https://world.openfoodfacts.org/product/'+item.barcode+'" target="_blank" style="color:#b45309;text-decoration:none;">🔗 Produktinfos auf OpenFoodFacts</a>';
+    if (item.imgUrl) {
+      img.src = item.imgUrl;
+      imgWrap.style.display = "block";
+    } else {
+      imgWrap.style.display = "none";
+      fetch("https://world.openfoodfacts.org/api/v0/product/"+item.barcode+".json")
+        .then(function(r){ return r.json(); })
+        .then(function(d){
+          if (d.status===1 && d.product.image_front_small_url) {
+            item.imgUrl = d.product.image_front_small_url;
+            persist();
+            img.src = item.imgUrl;
+            imgWrap.style.display = "block";
+          }
+        }).catch(function(){});
+    }
+  } else {
+    ofw.innerHTML = "";
+    imgWrap.style.display = "none";
+  }
+
+  renderFillBtns(item.fill || null);
+  renderExpStack(item);
+  document.getElementById("new-exp-date").value = "";
+  document.getElementById("new-exp-qty").value  = 1;
+  document.getElementById("detail-modal").classList.remove("hidden");
+}
+
+function closeDetail() {
+  // Auto-save expiry date if entered but + not pressed
+  if (detailId) {
+    var date = document.getElementById("new-exp-date").value;
+    var qty  = parseInt(document.getElementById("new-exp-qty").value) || 1;
+    if (date) {
+      var item = items.find(function(i){ return i.id===detailId; });
+      if (item) {
+        if (!item.expiryStack) item.expiryStack = [];
+        var ex = item.expiryStack.find(function(e){ return e.date===date; });
+        if (ex) ex.qty = (ex.qty||1) + qty;
+        else item.expiryStack.push({date:date,qty:qty});
+        persist(); render();
+        logAction("expiry", item.name, "MHD: "+fmtDate(date)+" x"+qty+" (auto)");
+        toast("✓ Ablaufdatum automatisch gespeichert");
+      }
+    }
+  }
+  document.getElementById("detail-modal").classList.add("hidden");
+  detailId = null;
+}
+
+function openEditFromDetail() { var id=detailId; closeDetail(); openEditModal(id); }
+
+function renderExpStack(item) {
+  var el = document.getElementById("exp-stack");
+  if (!item.expiryStack || !item.expiryStack.length) {
+    el.innerHTML = '<div style="color:#a0926e;font-size:13px;text-align:center;padding:12px 0;">Keine Ablaufdaten eingetragen</div>';
+    return;
+  }
+  var sorted = item.expiryStack.slice().sort(function(a,b){ return a.date>b.date?1:-1; });
+  var html = "";
+  for (var i=0; i<sorted.length; i++) {
+    var e  = sorted[i];
+    var s  = stat(e.date);
+    var cv = SC[s];
+    var d  = dLeft(e.date);
+    var lbl = s==="expired" ? "vor "+Math.abs(d)+" Tagen abgelaufen"
+            : s==="warn"    ? "noch "+d+" Tag"+(d===1?"":"e")
+            :                 "noch "+d+" Tag"+(d===1?"":"e");
+    html += '<div class="exp-row">'+
+      '<div class="exp-row-left">'+
+      '<div class="exp-dot" style="background:'+cv.dot+';box-shadow:0 0 4px '+cv.dot+'"></div>'+
+      '<div><div class="exp-label">'+fmtDate(e.date)+' · '+(e.qty||1)+'x</div>'+
+      '<div class="exp-sublabel" style="color:'+cv.dot+'">'+lbl+'</div></div></div>'+
+      '<button class="exp-remove" onclick="removeExp(\''+item.id+'\','+i+')">✕</button>'+
+      '</div>';
+  }
+  el.innerHTML = html;
+}
+
+function addExpDate() {
+  var item = items.find(function(i){ return i.id===detailId; });
+  if (!item) return;
+  var date = document.getElementById("new-exp-date").value;
+  var qty  = parseInt(document.getElementById("new-exp-qty").value) || 1;
+  if (!date) { toast("Bitte Datum auswählen", true); return; }
+  if (!item.expiryStack) item.expiryStack = [];
+  var ex = item.expiryStack.find(function(e){ return e.date===date; });
+  if (ex) ex.qty = (ex.qty||1) + qty;
+  else item.expiryStack.push({date:date,qty:qty});
+  persist(); renderExpStack(item); render();
+  document.getElementById("new-exp-date").value = "";
+  document.getElementById("new-exp-qty").value  = 1;
+  logAction("expiry", item.name, "MHD: "+fmtDate(date)+" x"+qty);
+  toast("✓ Ablaufdatum hinzugefügt");
+}
+
+function removeExp(id, sortedIdx) {
+  var item = items.find(function(i){ return i.id===id; });
+  if (!item) return;
+  var sorted = item.expiryStack.slice().sort(function(a,b){ return a.date>b.date?1:-1; });
+  var toRm   = sorted[sortedIdx];
+  item.expiryStack = item.expiryStack.filter(function(e){ return !(e.date===toRm.date && e.qty===toRm.qty); });
+  persist(); renderExpStack(item); render();
+}
+
+// ── Fill Level ────────────────────────────────────────────────────────────────
+function renderFillBtns(fill) {
+  document.querySelectorAll(".fill-btn").forEach(function(b){
+    b.classList.toggle("selected", b.dataset.fill === fill);
+  });
+}
+function setFill(level) {
+  var item = items.find(function(i){ return i.id===detailId; });
+  if (!item) return;
+  item.fill = level;
+  persist(); renderFillBtns(level); render();
+  logAction("fill", item.name, FILL_LABELS[level]);
+  toast("Füllstand: "+FILL_LABELS[level]);
+}
+
+// ── Note ──────────────────────────────────────────────────────────────────────
+function saveNote() {
+  var item = items.find(function(i){ return i.id===detailId; });
+  if (!item) return;
+  item.note = document.getElementById("detail-note").value;
+  persist(); render();
+}
+
+// ── Consume / Throw ───────────────────────────────────────────────────────────
+function consumeOne(id, forceType) {
+  var item = items.find(function(i){ return i.id===id; });
+  if (!item) return;
+  if (!item.expiryStack || !item.expiryStack.length) { toast("Keine Ablaufdaten vorhanden", true); return; }
+  item.expiryStack.sort(function(a,b){ return a.date>b.date?1:-1; });
+  var first = item.expiryStack[0];
+
+  var actionType = forceType;
+  if (!actionType) {
+    if (stat(first.date) === "expired") {
+      var ans = confirm(item.name+" ist abgelaufen.\n\nOK = Verbraucht\nAbbrechen = Weggeworfen");
+      actionType = ans ? "consume" : "throw";
+    } else {
+      actionType = "consume";
+    }
+  }
+
+  var label   = actionType === "throw" ? "weggeworfen" : "verbraucht";
+  var logType = actionType === "throw" ? "throw" : "consume";
+  var icon    = actionType === "throw" ? "🗑️ " : "✓ ";
+
+  if ((first.qty||1) > 1) {
+    first.qty = (first.qty||1) - 1;
+    persist(); render();
+    logAction(logType, item.name, fmtDate(first.date)+" "+label+" (noch "+first.qty+"x)");
+    toast(icon+item.name+" – "+label);
+  } else {
+    var removedDate = first.date;
+    item.expiryStack.shift();
+    if (!item.expiryStack.length) {
+      if (confirm('"'+item.name+'" ist aufgebraucht. Eintrag löschen?')) {
+        items = items.filter(function(i){ return i.id!==id; });
+        persist(); render();
+        logAction(logType, item.name, label+" & entfernt");
+        toast("🚫 "+item.name+" entfernt");
+        return;
+      }
+    }
+    persist(); render();
+    logAction(logType, item.name, fmtDate(removedDate)+" "+label);
+    toast(icon+item.name+" – "+label);
+  }
+}
+
+function consumeOneFromDetail() {
+  if (!detailId) return;
+  consumeOne(detailId, "consume");
+  var item = items.find(function(i){ return i.id===detailId; });
+  if (item) renderExpStack(item); else { document.getElementById("detail-modal").classList.add("hidden"); detailId=null; }
+}
+function throwOneFromDetail() {
+  if (!detailId) return;
+  consumeOne(detailId, "throw");
+  var item = items.find(function(i){ return i.id===detailId; });
+  if (item) renderExpStack(item); else { document.getElementById("detail-modal").classList.add("hidden"); detailId=null; }
+}
+function deleteFromDetail() {
+  var id = detailId;
+  document.getElementById("detail-modal").classList.add("hidden");
+  detailId = null;
+  deleteItem(id);
+}
+
+// ── Scanner modes ─────────────────────────────────────────────────────────────
+function openConsumeScanner() {
+  scanMode = "consume";
+  document.getElementById("scanner-title").textContent      = "Verbrauch scannen";
+  document.getElementById("scanner-mode-label").textContent = "Bestand wird um 1 reduziert (FIFO)";
+  openScanner();
+}
+function openAddScanner() {
+  scanMode = "add";
+  document.getElementById("scanner-title").textContent      = "Barcode scannen";
+  document.getElementById("scanner-mode-label").textContent = "";
+  openScanner();
+}
+function handleCode(code) {
+  if (scanMode === "consume") {
+    var item = items.find(function(i){ return i.barcode===code; });
+    if (item) consumeOne(item.id, null);
+    else toast("Produkt nicht gefunden", true);
+  } else {
+    var existing = items.find(function(i){ return i.barcode===code; });
+    if (existing) {
+      openDetail(existing.id);
+      toast("✓ "+existing.name+" – Ablaufdatum eintragen");
+    } else {
+      document.getElementById("f-barcode").value = code;
+      fetchProduct(code);
+    }
+  }
+}
+
+// ── Add/Edit Modal ────────────────────────────────────────────────────────────
+function openAddModal() {
+  editId = null;
+  document.getElementById("modal-title").textContent = "Produkt hinzufügen";
+  document.getElementById("f-barcode").value  = "";
+  document.getElementById("f-name").value     = "";
+  document.getElementById("f-category").value = CATS[9];
+  document.getElementById("f-location").value = LOCS[0];
+  document.getElementById("f-expires").value  = "";
+  document.getElementById("delete-btn").style.display = "none";
+  document.getElementById("item-modal").classList.remove("hidden");
+}
+function openEditModal(id) {
+  var item = items.find(function(i){ return i.id===id; });
+  if (!item) return;
+  editId = id;
+  document.getElementById("modal-title").textContent = "Bearbeiten";
+  document.getElementById("f-barcode").value  = item.barcode || "";
+  document.getElementById("f-name").value     = item.name;
+  document.getElementById("f-category").value = item.category;
+  document.getElementById("f-location").value = item.location;
+  document.getElementById("f-expires").value  = "";
+  document.getElementById("delete-btn").style.display = "block";
+  document.getElementById("item-modal").classList.remove("hidden");
+}
+function closeModal() { document.getElementById("item-modal").classList.add("hidden"); }
+
+function saveItem() {
+  var name    = document.getElementById("f-name").value.trim();
+  var barcode = document.getElementById("f-barcode").value.trim();
+  var expires = document.getElementById("f-expires").value;
+  if (!name) { document.getElementById("f-name").focus(); return; }
+
+  if (editId) {
+    var idx = items.findIndex(function(i){ return i.id===editId; });
+    if (idx >= 0) {
+      items[idx].name     = name;
+      items[idx].barcode  = barcode;
+      items[idx].category = document.getElementById("f-category").value;
+      items[idx].location = document.getElementById("f-location").value;
+      if (expires) {
+        if (!items[idx].expiryStack) items[idx].expiryStack = [];
+        var ex = items[idx].expiryStack.find(function(e){ return e.date===expires; });
+        if (ex) ex.qty = (ex.qty||1) + 1;
+        else items[idx].expiryStack.push({date:expires,qty:1});
+      }
+    }
+    logAction("add", name, expires ? "MHD: "+fmtDate(expires) : "bearbeitet");
+  } else {
+    // Check if barcode already exists
+    var existingByBarcode = barcode ? items.find(function(i){ return i.barcode===barcode; }) : null;
+    if (existingByBarcode) {
+      if (expires) {
+        if (!existingByBarcode.expiryStack) existingByBarcode.expiryStack = [];
+        var exb = existingByBarcode.expiryStack.find(function(e){ return e.date===expires; });
+        if (exb) exb.qty = (exb.qty||1) + 1;
+        else existingByBarcode.expiryStack.push({date:expires,qty:1});
+      }
+      logAction("add", existingByBarcode.name, expires ? "MHD: "+fmtDate(expires)+" (bestehend)" : "bestehend");
+      persist(); closeModal(); render();
+      toast("✓ "+existingByBarcode.name+" – Bestand aktualisiert");
+      return;
+    }
+    var newItem = {
+      id:uid(), name:name, barcode:barcode,
+      category:document.getElementById("f-category").value,
+      location:document.getElementById("f-location").value,
+      addedAt:new Date().toISOString(),
+      expiryStack:expires ? [{date:expires,qty:1}] : [],
+      fill:null, note:""
+    };
+    items.unshift(newItem);
+    logAction("add", name, expires ? "MHD: "+fmtDate(expires) : "");
+  }
+  persist(); closeModal(); render();
+  toast("✓ "+name+" gespeichert");
+}
+
+function deleteItem(id) {
+  var item = items.find(function(i){ return i.id===id; });
+  if (!item || !confirm('"'+item.name+'" löschen?')) return;
+  items = items.filter(function(i){ return i.id!==id; });
+  persist(); render();
+  logAction("delete", item.name, "");
+  toast("🚫 "+item.name+" entfernt");
+}
+function deleteCurrentItem() { if (!editId) return; closeModal(); deleteItem(editId); }
+
+// ── OpenFoodFacts ─────────────────────────────────────────────────────────────
+function fetchProduct(code) {
+  var sel = document.getElementById("fetch-status");
+  sel.style.display = "block";
+  fetch("https://world.openfoodfacts.org/api/v0/product/"+code+".json")
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      if (d.status===1) {
+        var p = d.product;
+        document.getElementById("f-name").value   = p.product_name || p.product_name_de || "";
+        document.getElementById("f-barcode").value = code;
+        if (p.categories_tags) {
+          var cats = p.categories_tags.join(" ").toLowerCase();
+          var cat  = CATS[9];
+          if      (cats.indexOf("milk")>=0||cats.indexOf("milch")>=0||cats.indexOf("dairy")>=0||cats.indexOf("cheese")>=0) cat=CATS[0];
+          else if (cats.indexOf("meat")>=0||cats.indexOf("fish")>=0||cats.indexOf("fleisch")>=0) cat=CATS[1];
+          else if (cats.indexOf("vegetable")>=0||cats.indexOf("fruit")>=0||cats.indexOf("gemüse")>=0) cat=CATS[2];
+          else if (cats.indexOf("conserve")>=0||cats.indexOf("canned")>=0) cat=CATS[3];
+          else if (cats.indexOf("bread")>=0||cats.indexOf("brot")>=0||cats.indexOf("bakery")>=0) cat=CATS[4];
+          else if (cats.indexOf("beverage")>=0||cats.indexOf("drink")>=0||cats.indexOf("getränk")>=0) cat=CATS[6];
+          else if (cats.indexOf("sweet")>=0||cats.indexOf("chocolate")>=0) cat=CATS[7];
+          else if (cats.indexOf("pasta")>=0||cats.indexOf("nudel")>=0||cats.indexOf("rice")>=0) cat=CATS[8];
+          document.getElementById("f-category").value = cat;
+        }
+        document.getElementById("item-modal").classList.remove("hidden");
+      } else {
+        document.getElementById("f-barcode").value = code;
+        document.getElementById("item-modal").classList.remove("hidden");
+      }
+      sel.style.display = "none";
+    }).catch(function(){ sel.style.display="none"; document.getElementById("item-modal").classList.remove("hidden"); });
+}
+
+// ── History ───────────────────────────────────────────────────────────────────
+function openHistory() {
+  var el = document.getElementById("history-list");
+  if (!history.length) {
+    el.innerHTML = '<div style="color:#a0926e;text-align:center;padding:20px;">Noch keine Aktionen</div>';
+  } else {
+    el.innerHTML = history.map(function(h) {
+      return '<div class="hist-row">'+
+        '<div class="hist-icon">'+(HIST_ICONS[h.type]||"•")+'</div>'+
+        '<div><div class="hist-name">'+esc(h.name)+'</div>'+
+        '<div class="hist-detail">'+esc(h.detail)+(h.detail?" · ":"")+fmtTs(h.ts)+'</div></div>'+
+        '</div>';
+    }).join("");
+  }
+  document.getElementById("history-modal").classList.remove("hidden");
+}
+function closeHistory() { document.getElementById("history-modal").classList.add("hidden"); }
+function clearHistory() { history=[]; localStorage.removeItem(HKEY); openHistory(); toast("Historie gelöscht"); }
+
+// ── Statistics ────────────────────────────────────────────────────────────────
+function openStats() {
+  var consumed = history.filter(function(h){ return h.type==="consume"; }).length;
+  var thrown   = history.filter(function(h){ return h.type==="throw"; }).length;
+  var total    = consumed + thrown;
+  var pct      = total > 0 ? Math.round((thrown/total)*100) : 0;
+
+  var catMap = {};
+  history.filter(function(h){ return h.type==="throw"; }).forEach(function(h) {
+    var item = items.find(function(i){ return i.name===h.name; });
+    var cat  = item ? catLabel(item.category) : "Unbekannt";
+    catMap[cat] = (catMap[cat]||0) + 1;
+  });
+  var catRows = Object.keys(catMap).sort(function(a,b){ return catMap[b]-catMap[a]; }).map(function(k) {
+    return '<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #2a1f0a;font-size:13px;">'+
+      '<span style="color:#f0e6c8;">'+esc(k)+'</span>'+
+      '<span style="color:#f87171;">🗑️ '+catMap[k]+'x</span></div>';
+  }).join("");
+
+  document.getElementById("stats-content").innerHTML =
+    '<div class="stat-grid">'+
+      '<div class="stat-card" style="background:#052e16;border:1px solid #166534;">'+
+        '<div class="stat-num" style="color:#4ade80;">'+consumed+'</div>'+
+        '<div class="stat-lbl">Verbraucht</div></div>'+
+      '<div class="stat-card" style="background:#3f0000;border:1px solid #991b1b;">'+
+        '<div class="stat-num" style="color:#f87171;">'+thrown+'</div>'+
+        '<div class="stat-lbl">Weggeworfen</div></div>'+
+      '<div class="stat-card" style="background:#1c1400;border:1px solid #854d0e;">'+
+        '<div class="stat-num" style="color:#facc15;">'+pct+'%</div>'+
+        '<div class="stat-lbl">Wegwerfquote</div></div>'+
+    '</div>'+
+    (catRows ?
+      '<div class="section-title" style="margin-top:0">Weggeworfen nach Kategorie</div>'+catRows :
+      '<div style="color:#a0926e;text-align:center;padding:20px;">Noch keine Daten vorhanden</div>');
+
+  document.getElementById("stats-modal").classList.remove("hidden");
+}
+
+// ── Export / Import ───────────────────────────────────────────────────────────
+function exportData() {
+  var data = {items:items,history:history,exported:new Date().toISOString()};
+  var blob = new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+  var url  = URL.createObjectURL(blob);
+  var a    = document.createElement("a");
+  a.href = url;
+  a.download = "vorratskammer-backup-"+new Date().toISOString().slice(0,10)+".json";
+  a.click();
+  URL.revokeObjectURL(url);
+  var ts = new Date().toISOString();
+  localStorage.setItem("pantry_last_export", ts);
+  updateBackupFooter();
+  toast("✓ Backup heruntergeladen");
+}
+function importData(input) {
+  var file = input.files[0]; if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      var data = JSON.parse(e.target.result);
+      if (!data.items || !Array.isArray(data.items)) { toast("Ungültige Datei", true); return; }
+      if (!confirm("Import überschreibt alle aktuellen Daten. Fortfahren?")) return;
+      items = data.items;
+      if (data.history) history = data.history;
+      persist();
+      localStorage.setItem(HKEY, JSON.stringify(history));
+      render(); closeHistory();
+      toast("✓ "+items.length+" Produkte importiert");
+    } catch(e) { toast("Fehler beim Lesen der Datei", true); }
+  };
+  reader.readAsText(file);
+  input.value = "";
+}
+
+function updateBackupFooter() {
+  var ts = localStorage.getItem("pantry_last_export");
+  var el = document.getElementById("backup-ts");
+  if (el) el.textContent = ts ? "Letztes Backup: "+fmtTs(ts) : "Noch kein Backup erstellt";
+}
+
+// ── Camera ────────────────────────────────────────────────────────────────────
+function openScanner() {
+  document.getElementById("scanner-overlay").classList.remove("hidden");
+  document.getElementById("manual-input").value = "";
+  startCam();
+}
+function closeScanner() {
+  scanOn = false; cancelAnimationFrame(rafId);
+  if (camStream) { camStream.getTracks().forEach(function(t){ t.stop(); }); camStream=null; }
+  document.getElementById("scanner-overlay").classList.add("hidden");
+}
+function startCam() {
+  var sel = document.getElementById("scanner-status");
+  sel.textContent = "Kamera wird gestartet…";
+  if (!("BarcodeDetector" in window)) { sel.textContent = "Kein integrierter Scanner. Bitte Barcode manuell eingeben."; return; }
+  try { detector = new BarcodeDetector({formats:["ean_13","ean_8","upc_a","upc_e","code_128","code_39","qr_code"]}); }
+  catch(e) { sel.textContent = "Scanner-Fehler. Bitte manuell eingeben."; return; }
+  navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720}}})
+    .then(function(stream) {
+      camStream = stream;
+      var v = document.getElementById("scanner-video");
+      v.srcObject = stream;
+      v.play().then(function() {
+        sel.textContent = "Barcode auf die Kamera halten…";
+        scanOn = true; scanLoop(v);
+      });
+    }).catch(function(){ sel.textContent = "Kamerazugriff verweigert. Bitte manuell eingeben."; });
+}
+function scanLoop(v) {
+  if (!scanOn || !detector) return;
+  detector.detect(v).then(function(codes) {
+    if (!scanOn) return;
+    if (codes.length > 0) { closeScanner(); handleCode(codes[0].rawValue); }
+    else rafId = requestAnimationFrame(function(){ scanLoop(v); });
+  }).catch(function(){ rafId = requestAnimationFrame(function(){ scanLoop(v); }); });
+}
+function manualBarcode() {
+  var val = document.getElementById("manual-input").value.trim();
+  if (!val) return;
+  closeScanner(); handleCode(val);
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+function init() {
+  var cs = document.getElementById("f-category");
+  var ls = document.getElementById("f-location");
+  CATS.forEach(function(c){ cs.innerHTML += "<option>"+c+"</option>"; });
+  LOCS.forEach(function(l){ ls.innerHTML += "<option>"+l+"</option>"; });
+
+  var cf = document.getElementById("cat-filters");
+  var lf = document.getElementById("loc-filters");
+  CATS.forEach(function(c,i) {
+    var b=document.createElement("button"); b.className="btn-chip";
+    b.textContent=CATS_EMOJI[i]+" "+c.split(" ")[0];
+    b.onclick=function(){ setFilter("cat",c,b); }; cf.appendChild(b);
+  });
+  LOCS.forEach(function(l,i) {
+    var b=document.createElement("button"); b.className="btn-chip";
+    b.textContent=LOCS_EMOJI[i]+" "+l.split(" ")[0];
+    b.onclick=function(){ setFilter("loc",l,b); }; lf.appendChild(b);
+  });
+
+  render();
+  updateBackupFooter();
+}
+
+init();
+</script>
+</body>
+</html>
